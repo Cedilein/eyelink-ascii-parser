@@ -1,9 +1,9 @@
 
-from typing import NamedTuple
+from enum import StrEnum
 
 MISSING = '.'
 
-class Prefix(NamedTuple):
+class Prefix(StrEnum):
     HEADER = '**'
     MESSAGE = 'MSG'
     INPUT = 'INPUT'
@@ -22,7 +22,8 @@ class Prefix(NamedTuple):
     END_BLINK = 'EBLINK'
 
 
-class EventType(NamedTuple):
+class EventType(StrEnum):
+    SAMPLE = ''
     FIXATION = Prefix.END_FIXATION
     SACCADE = Prefix.END_SACCADE
     BLINK = Prefix.END_BLINK
