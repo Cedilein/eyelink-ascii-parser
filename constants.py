@@ -2,6 +2,7 @@
 from enum import StrEnum
 
 MISSING = '.'
+RESOLUTION = 'RES'
 
 class Prefix(StrEnum):
     HEADER = '**'
@@ -27,4 +28,6 @@ class EventType(StrEnum):
     FIXATION = Prefix.END_FIXATION
     SACCADE = Prefix.END_SACCADE
     BLINK = Prefix.END_BLINK
+    START = Prefix.START
+    END = Prefix.END
  

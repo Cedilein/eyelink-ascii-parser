@@ -1,9 +1,10 @@
 from typing import Any, Literal
+from types import SimpleNamespace
 from warnings import warn
 from dataclasses import asdict
 
-from containers import Saccade, Fixation, Blink, Sample, get_container
-from constants import Prefix, EventType, MISSING
+from containers import Saccade, Fixation, Blink, Sample, get_fields, Event, get_defaults, Start, End
+from constants import Prefix, EventType, MISSING, RESOLUTION
 
 import numpy as np
 
@@ -17,6 +18,42 @@ class EyelinkAsciiParser:
         self.keys = []
         self.data = {}
         self.cache = { event_type:{} for event_type in list(EventType) }
+        self.recording_bounds = {}
+
+
+    def store(self, key):
+        self.keys.append(key)
+        self.data[key] = []
+
+
+    def clear(self):
+        self.keys = []
+        self.data = {}
+
+
+
+    @classmethod
+    def get_recording_bounds(cls, data, key):
+
+        start = Start()
+        end = End()
+        
+        for row in data[key]:
+            event_type = cls.get_event_type(row)
+            if event_type == EventType.START:
+                start = cls.get_event(EventType.START, row)
+                break
+
+        for row in data[key][::-1]:
+            event_type = cls.get_event_type(row)
+            if event_type == EventType.END:
+                end = cls.get_event(EventType.END, row)
+                break
+
+        return {
+            'start': start.time,
+            'end': end.time,
+        }
 
 
 
@@ -35,28 +72,8 @@ class EyelinkAsciiParser:
                 line = line.split()
                 self.data[key].append(line)
 
-
-
-    def store(self, key):
-        self.keys.append(key)
-        self.data[key] = []
-        for event_cache in self.cache.values():
-            event_cache[key] = []
-
-
-
-    def clear(self):
-        for event_cache in self.cache.values():
-            for key in self.keys:
-                event_cache[key].clear()
-
-
-
-    def get_cache(self, event_type):
-        if not event_type in self.cache.keys():
-            raise ValueError(f"invalid event type '{event_type}'")
-        return self.cache[event_type]
-
+        self.recording_bounds[key] = self.get_recording_bounds(self.data, key)
+    
 
 
     @staticmethod
@@ -72,10 +89,44 @@ class EyelinkAsciiParser:
  
 
 
+    @staticmethod
+    def get_event_type(row):
+
+        if len(row) == 0:
+            return None
+        
+        prefix = row[0]
+
+        if prefix.isnumeric():
+            return EventType.SAMPLE
+            
+        try:
+            event_type = EventType(prefix)
+        except ValueError:
+            return None
+
+        return event_type
+
+
+
     @classmethod
-    def get_sample(cls, event_type, row):
+    def get_event(cls, event_type, row):
 
         match event_type:
+
+            case EventType.START:
+                return Start(
+                    time=cls.astype(row[1], int),
+                    eye=row[2],
+                    data_types=row[3:],
+                )
+
+            case EventType.END:
+                return End(
+                    time=cls.astype(row[1], int),
+                    data_types=row[3:row.index(RESOLUTION)],
+                    resolution=row[row.index(RESOLUTION)+1:],
+                )
 
             case EventType.SAMPLE:
                 return Sample(
@@ -123,60 +174,30 @@ class EyelinkAsciiParser:
 
 
 
-    def get_samples(self, event_type) -> dict[str, list[Any]]:
+    def parse(self, event_types) -> list[Event]:
 
-        samples = self.get_cache(event_type)
+        defaults = get_defaults(event_types)
+        sample_cols = list(defaults.keys())
+        samples = { col:[] for col in self.key_cols + sample_cols }
 
         for key in self.keys:
-
-            if len(samples[key]) > 0:
-                continue
-
             for row in self.data[key]:
 
-                if len(row) == 0:
+                event_type = self.get_event_type(row)
+                if event_type is None:
                     continue
 
-                prefix = row[0]
-                if event_type == EventType.SAMPLE and not prefix.isnumeric():
-                    continue
-                if event_type != EventType.SAMPLE and prefix != event_type:
-                    continue
+                event = self.get_event(event_type, row)
 
-                samples[key].append(self.get_sample(event_type, row))
+                for col in defaults.keys():
+                    value = getattr(event, col, defaults[col])
+                    samples[col].append(value)
+
+                for col, value in zip(self.key_cols, key):
+                    samples[col].append(value)
 
         return samples
 
         
-
-    def create_view(self, event_type, samples) -> dict[str, list[Any]]:
-
-        container = get_container(event_type)
-        value_cols = container.get_fields()
-        data = { col:[] for col in self.key_cols + value_cols }
-
-        for key in self.keys:
-            
-            n_samples = len(samples[key])
-            if n_samples <= 0:
-                continue
-
-            for col, value in zip(self.key_cols, key):
-                data[col] = n_samples * [value]
-
-            for event in samples[key]:
-                for col, value in asdict(event).items():
-                    data[col].append(value)
-
-        return data
-
-
-
-    def parse(self, event_type) -> dict[str, list[Any]]:
-        samples = self.get_samples(event_type)
-        view = self.create_view(event_type, samples)
-        return view
-
-
 
 

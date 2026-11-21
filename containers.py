@@ -2,20 +2,44 @@
 from dataclasses import dataclass, fields
 from constants import EventType
 
+import numpy as np
 
 
-def get_container(event_type):
+
+def get_default(event_type):
     match event_type:
         case EventType.SAMPLE:
-            return Sample
+            return Sample()
         case EventType.FIXATION:
-            return Fixation 
+            return Fixation()
         case EventType.SACCADE:
-            return Saccade 
+            return Saccade()
         case EventType.BLINK:
-            return Blink 
+            return Blink()
         case _:
             raise ValueError(f"invalid event type '{event_type}'")
+
+
+
+def get_fields(event_types):
+    return list({
+        field
+        for event_type in event_types
+        for field in get_default(event_type).get_fields()
+    })
+
+
+
+def get_defaults(event_types):
+
+    defaults = {}
+
+    for event_type in event_types:
+        event = get_default(event_type)
+        for field in event.get_fields():
+            defaults[field] = getattr(event, field)
+
+    return defaults
 
 
 
@@ -29,45 +53,71 @@ class Event:
 
 @dataclass
 class Saccade(Event):
-    eye: str
-    time_start: int
-    time_end: int
-    duration: int
-    x_start: float
-    y_start: float
-    x_end: float
-    y_end: float
-    amplitude: float
-    velocity: float
+    eye: str = None
+    time_start: int = np.nan
+    time_end: int = np.nan
+    duration: int = np.nan
+    x_start: float = np.nan
+    y_start: float = np.nan
+    x_end: float = np.nan
+    y_end: float = np.nan
+    amplitude: float = np.nan
+    velocity: float = np.nan
+
+    @property
+    def time(self):
+        return self.time_start
 
 
 
 @dataclass
 class Fixation(Event):
-    eye: str
-    time_start: int
-    time_end: int
-    duration: int 
-    x: float
-    y: float
-    pupil: float
+    eye: str = None
+    time_start: int = np.nan
+    time_end: int = np.nan
+    duration: int  = np.nan
+    x: float = np.nan
+    y: float = np.nan
+    pupil: float = np.nan
+
+    @property
+    def time(self):
+        return self.time_start
 
 
 
 @dataclass
 class Blink(Event):
-    eye: str
-    time_start: int
-    time_end: int
-    duration: int
+    eye: str = None
+    time_start: int = np.nan
+    time_end: int = np.nan
+    duration: int = np.nan
+
+    @property
+    def time(self):
+        return self.time_start
 
 
 
 @dataclass
 class Sample(Event):
-    time: int
-    x: float
-    y: float
-    pupil: float
+    time: int = np.nan
+    x: float = np.nan
+    y: float = np.nan
+    pupil: float = np.nan
 
-    
+
+
+@dataclass
+class Start(Event):
+    time: int = np.nan
+    eye: str = None
+    data_types: list[str] = None
+
+
+
+@dataclass
+class End(Event):
+    time: int = np.nan
+    data_types: list[str] = None
+    resolution: tuple[float, float] = None

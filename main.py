@@ -7,7 +7,7 @@ def main() -> None:
 
     parser = EyelinkAsciiParser(['participant', 'session'])
     parser.read('PJoS02.asc', ('P01', 2))
-    for key, value in parser.get_events(EventType.BLINK).items():
+    for key, value in parser.parse([EventType.SAMPLE, EventType.BLINK]).items():
         print(key, len(value))
 
     # with open('messages.csv', mode='w') as file:
