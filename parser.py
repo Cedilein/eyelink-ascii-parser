@@ -20,6 +20,7 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
     if len(invalid_prefixes) > 0:
         raise ValueError(f"invalid prefixes {invalid_prefixes}")
 
+
     data_columns = {
             name
             for prefix in prefixes
@@ -29,25 +30,18 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
 
 
     with open(asc_file, mode='r') as file:
-        lines = file.readlines()
-    
-    file_prefixes = [parse_prefix(line) for line in lines]
-    line_indices = [
-        index 
-        for index, prefix in enumerate(file_prefixes)
-        if prefix in prefixes
-    ]
 
+        for line in file:
 
-    for index in line_indices:
+            prefix = parse_prefix(line)
+            if prefix not in prefixes:
+                continue
 
-        line = lines[index]
-        prefix = file_prefixes[index]
-        tokens = line.split()
-        expression = parse_tokens(prefix, tokens)
+            tokens = line.split()
+            expression = parse_tokens(prefix, tokens)
 
-        for name, value in expression.items():
-            data[name].append(value)
+            for name, value in expression.items():
+                data[name].append(value)
 
     return data
 
@@ -82,5 +76,4 @@ def parse_tokens(prefix:Prefix, tokens:list[str]) -> dict[str,Any]:
 
 
 if __name__ == '__main__':
-    print(parse('PJoS02.asc'))
-
+    ...
