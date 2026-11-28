@@ -1,5 +1,5 @@
 from typing import Any
-from grammar import PRODUCTIONS
+from grammar import PRODUCTIONS, typedefault
 from symbols import Prefix
 
 
@@ -21,12 +21,18 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
         raise ValueError(f"invalid prefixes {invalid_prefixes}")
 
 
-    data_columns = {
-            name
-            for prefix in prefixes
-            for name in PRODUCTIONS[prefix].names
-            }
-    data = {column:[] for column in data_columns}
+    data_labels = {
+        label
+        for prefix in prefixes
+        for label in PRODUCTIONS.get(prefix).labels
+    }
+    data_defaults = {
+        label:typedefault(type_)
+        for prefix in prefixes
+        for label in PRODUCTIONS.get(prefix).labels
+        for type_ in PRODUCTIONS.get(prefix).types
+    }
+    data = {label:[] for label in data_labels}
 
 
     with open(asc_file, mode='r') as file:
@@ -40,8 +46,9 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
             tokens = line.split()
             expression = parse_tokens(prefix, tokens)
 
-            for name, value in expression.items():
-                data[name].append(value)
+            for label, values in data.items():
+                value = expression.get(label, data_defaults.get(label))
+                values.append(value)
 
     return data
 

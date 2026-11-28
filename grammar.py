@@ -1,13 +1,17 @@
 from typing import Any, Literal
 from symbols import Prefix, MISSING
 
-import numpy as np
+
+def typedefault(type_:type):
+    if issubclass(type_, (int, float)):
+        return float('nan')
+    return None
 
 
-def astype(value, type_:Literal[int, float]):
+def astype(value, type_:type):
     if type_ in [int, float]:
         if value == MISSING:
-            return np.nan
+            return float('nan')
         try:
             return type_(value)
         except:
@@ -20,12 +24,12 @@ class Production:
     def __init__(self, fields:list[tuple[str,int,type]]):
 
         self.fields = range(len(fields))
-        self.names:list[str] = []
+        self.labels:list[str] = []
         self.positions:list[int] = []
         self.types:list[type] = []
 
         for field in fields:
-            self.names.append(field[0])
+            self.labels.append(field[0])
             self.positions.append(field[1])
             self.types.append(field[2])
  
@@ -35,12 +39,12 @@ class Production:
         expression = {}
 
         for field in self.fields:
-            name = self.names[field]
+            name = self.labels[field]
             position = self.positions[field]
-            _type = self.types[field]
+            type_ = self.types[field]
 
             token = tokens[position]
-            data = astype(token, _type)
+            data = astype(token, type_)
             expression.update({name: data})
 
         return expression
