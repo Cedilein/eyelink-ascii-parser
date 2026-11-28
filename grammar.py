@@ -59,12 +59,16 @@ class Production:
         expression = {}
 
         for field in self.fields:
-            name = self.labels[field]
-            position = self.positions[field]
-            type_ = self.types[field]
 
+            name = self.labels[field]
+
+            position = self.positions[field]
             if position >= len(tokens):
                 break
+
+            type_ = self.types[field]
+            if type_ is Ignore:
+                continue
 
             token = tokens[position]
             data = astype(token, type_)
@@ -83,11 +87,7 @@ with open('grammar.yml', mode='r') as file:
         fields_ = []
 
         for i, field in enumerate(fields):
-            
             type_ = totype(field['type'])
-            if type_ is Ignore:
-                continue
-
             fields_.append([field['label'], i, type_])
 
         try:

@@ -1,14 +1,6 @@
 from typing import Any
-from grammar import PRODUCTION_BY_PREFIX, typedefault
+from grammar import PRODUCTION_BY_PREFIX, typedefault, Ignore
 from symbols import Prefix
-
-
-supported_prefixes = [
-    Prefix.SAMPLE,
-    Prefix.END_FIXATION,
-    Prefix.END_SACCADE,
-    Prefix.END_BLINK,
-]           
 
 
 def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
@@ -25,20 +17,30 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
         if not production:
             raise ValueError(f"invalid prefix: {prefix}")
 
-        data_labels.update(production.labels)
-        data_defaults[prefix] = [typedefault(type_) for type_ in production.types]
+        data_defaults[prefix] = []
+
+        for field in production.fields:
+            
+            type_ = production.types[field]
+            if type_ is Ignore:
+                continue
+            data_defaults[prefix].append(typedefault(type_))
+
+            label = production.labels[field]
+            data_labels.add(label)
 
     data = {label:[] for label in data_labels}
-
 
     with open(asc_file, mode='r') as file:
 
         for line in file:
 
+            line = line.strip()
+
             prefix = parse_prefix(line)
             if prefix not in prefixes:
                 continue
-
+            
             production = PRODUCTION_BY_PREFIX.get(prefix)
             total_fields = production.fields.stop - 1
             tokens = line.split(None, total_fields)

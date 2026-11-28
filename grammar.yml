@@ -68,6 +68,7 @@ SAMPLE:
   - {label: x,     type: float}
   - {label: y,     type: float}
   - {label: pupil, type: float}
+  - {label: '...', type: ignore}
 
 SFIX:
   - {label: prefix, type: str}
