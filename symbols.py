@@ -1,10 +1,12 @@
-
 from enum import StrEnum
+
 
 MISSING = '.'
 RESOLUTION = 'RES'
 
+
 class Prefix(StrEnum):
+    SAMPLE = 'SAMPLE'
     HEADER = '**'
     MESSAGE = 'MSG'
     INPUT = 'INPUT'
@@ -22,12 +24,3 @@ class Prefix(StrEnum):
     START_BLINK = 'SBLINK'
     END_BLINK = 'EBLINK'
 
-
-class EventType(StrEnum):
-    SAMPLE = ''
-    FIXATION = Prefix.END_FIXATION
-    SACCADE = Prefix.END_SACCADE
-    BLINK = Prefix.END_BLINK
-    START = Prefix.START
-    END = Prefix.END
- 
