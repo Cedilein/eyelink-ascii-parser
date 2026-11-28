@@ -1,0 +1,35 @@
+SAMPLE:
+  - {label: time,  type: int}
+  - {label: x,     type: float}
+  - {label: y,     type: float}
+  - {label: pupil, type: float}
+
+EFIX:
+  - {label: prefix,     type: ignore}
+  - {label: eye,        type: str}
+  - {label: time_start, type: int}
+  - {label: time_end,   type: int}
+  - {label: duration,   type: int}
+  - {label: x,          type: float}
+  - {label: y,          type: float}
+  - {label: pupil,      type: int}
+
+ESACC:
+  - {label: prefix,     type: ignore}
+  - {label: eye,        type: str}
+  - {label: time_start, type: int}
+  - {label: time_end,   type: int}
+  - {label: duration,   type: int}
+  - {label: x_start,    type: float}
+  - {label: y_start,    type: float}
+  - {label: x_end,      type: float}
+  - {label: y_end,      type: float}
+  - {label: amplitude,  type: float}
+  - {label: velocity,   type: float}
+
+EBLINK:
+  - {label: prefix,     type: ignore}
+  - {label: eye,        type: str}
+  - {label: time_start, type: int}
+  - {label: time_end,   type: int}
+  - {label: duration,   type: int} 

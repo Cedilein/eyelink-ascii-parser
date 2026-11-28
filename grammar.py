@@ -1,5 +1,15 @@
-from typing import Any, Literal
+from typing import Any
 from symbols import Prefix, MISSING
+import yaml
+
+
+class GrammarException(Exception):
+    """Thrown in case of invalid grammar.yml file."""
+    pass
+
+
+class Ignore:
+    pass
 
 
 def typedefault(type_:type):
@@ -15,8 +25,17 @@ def astype(value, type_:type):
         try:
             return type_(value)
         except:
-            raise ValueError(f'could not convert {type(value)} to {type_}: {value}')
+            raise ValueError(f"could not convert {type(value)} to {type_}: {value}")
     return value
+
+
+def totype(string:str) -> type:
+    match string:
+        case 'str'   : return str
+        case 'int'   : return int
+        case 'float' : return float
+        case 'ignore': return Ignore
+        case _: raise GrammarException(f"unsupported type: {string}")
 
 
 class Production:
@@ -50,43 +69,27 @@ class Production:
         return expression
 
 
-PRODUCTIONS = {
+PRODUCTION_BY_PREFIX:dict[Prefix,Production] = {}
+with open('grammar.yml', mode='r') as file:
+    
+    grammar = yaml.safe_load(file)
 
-    Prefix.SAMPLE: Production([
-        ('time' , 0, int),
-        ('x'    , 1, float),
-        ('y'    , 2, float),
-        ('pupil', 3, float),
-    ]),
+    for prefix, fields in grammar.items():
 
-    Prefix.END_FIXATION: Production([
-        ('eye'       , 1, str),
-        ('time_start', 2, int),
-        ('time_end'  , 3, int),
-        ('duration'  , 4, int), 
-        ('x'         , 5, float),
-        ('y'         , 6, float),
-        ('pupil'     , 7, int),
-    ]),
+        fields_ = []
 
-    Prefix.END_SACCADE: Production([
-        ('eye'       ,  1, str),
-        ('time_start',  2, int),
-        ('time_end'  ,  3, int),
-        ('duration'  ,  4, int),
-        ('x_start'   ,  5, float),
-        ('y_start'   ,  6, float),
-        ('x_end'     ,  7, float),
-        ('y_end'     ,  8, float),
-        ('amplitude' ,  9, float),
-        ('velocity'  , 10, float),
-    ]),
+        for i, field in enumerate(fields):
+            
+            type_ = totype(field['type'])
+            if type_ is Ignore:
+                continue
 
-    Prefix.END_BLINK: Production([
-        ('eye'       , 1, str),
-        ('time_start', 2, int),
-        ('time_end'  , 3, int),
-        ('duration'  , 4, int), 
-    ]),
-}
- 
+            fields_.append([field['label'], i, type_])
+
+        try:
+            prefix = Prefix(prefix)
+        except ValueError:
+            raise GrammarException(f"invalid prefix: {prefix}")
+
+        PRODUCTION_BY_PREFIX[prefix] = Production(fields_)
+
