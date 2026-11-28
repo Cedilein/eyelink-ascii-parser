@@ -1,11 +1,81 @@
+
+'**':
+  - {label: prefix,  type: str}
+  - {label: message, type: str}
+
+MSG:
+  - {label: prefix,  type: str}
+  - {label: time,    type: int}
+  - {label: message, type: str}
+
+INPUT:
+  - {label: prefix, type: str}
+  - {label: time,   type: int}
+  - {label: state,  type: int}
+
+START:
+  - {label: prefix,  type: str}
+  - {label: time,    type: int}
+  - {label: eye,     type: str}
+  - {label: SAMPLES, type: ignore}
+  - {label: EVENTS,  type: ignore}
+
+END:
+  - {label: prefix,       type: str}
+  - {label: time,         type: int}
+  - {label: SAMPLES,      type: ignore}
+  - {label: EVENTS,       type: ignore}
+  - {label: RES,          type: ignore}
+  - {label: resolution_x, type: float}
+  - {label: resolution_y, type: float}
+
+PRESCALER:
+  - {label: prefix,    type: str}
+  - {label: activated, type: bool}
+
+VPRESCALER:
+  - {label: prefix,    type: str}
+  - {label: activated, type: bool}
+
+PUPIL:
+  - {label: prefix, type: str}
+  - {label: mode,   type: str}
+
+EVENTS:
+  - {label: prefix,   type: str}
+  - {label: GAZE,     type: ignore}
+  - {label: eye,      type: str}
+  - {label: RATE,     type: ignore}
+  - {label: rate,     type: float}
+  - {label: TRACKING, type: ignore}
+  - {label: tracking, type: str}
+  - {label: FILTER,   type: ignore}
+  - {label: filter,   type: int}
+
+SAMPLES:
+  - {label: prefix,   type: str}
+  - {label: GAZE,     type: ignore}
+  - {label: eye,      type: str}
+  - {label: RATE,     type: ignore}
+  - {label: rate,     type: float}
+  - {label: TRACKING, type: ignore}
+  - {label: tracking, type: str}
+  - {label: FILTER,   type: ignore}
+  - {label: filter,   type: int}
+
 SAMPLE:
   - {label: time,  type: int}
   - {label: x,     type: float}
   - {label: y,     type: float}
   - {label: pupil, type: float}
 
+SFIX:
+  - {label: prefix, type: str}
+  - {label: eye,    type: str}
+  - {label: time,   type: int}
+
 EFIX:
-  - {label: prefix,     type: ignore}
+  - {label: prefix,     type: str}
   - {label: eye,        type: str}
   - {label: time_start, type: int}
   - {label: time_end,   type: int}
@@ -14,8 +84,13 @@ EFIX:
   - {label: y,          type: float}
   - {label: pupil,      type: int}
 
+SSACC:
+  - {label: prefix, type: str}
+  - {label: eye,    type: str}
+  - {label: time,   type: int}
+
 ESACC:
-  - {label: prefix,     type: ignore}
+  - {label: prefix,     type: str}
   - {label: eye,        type: str}
   - {label: time_start, type: int}
   - {label: time_end,   type: int}
@@ -27,9 +102,15 @@ ESACC:
   - {label: amplitude,  type: float}
   - {label: velocity,   type: float}
 
+SBLINK:
+  - {label: prefix, type: str}
+  - {label: eye,    type: str}
+  - {label: time,   type: int}
+
 EBLINK:
-  - {label: prefix,     type: ignore}
+  - {label: prefix,     type: str}
   - {label: eye,        type: str}
   - {label: time_start, type: int}
   - {label: time_end,   type: int}
-  - {label: duration,   type: int} 
+  - {label: duration,   type: int}
+
