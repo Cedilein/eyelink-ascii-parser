@@ -14,24 +14,20 @@ supported_prefixes = [
 def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
 
     if not prefixes:
-        prefixes = supported_prefixes
+        prefixes = list(Prefix)
 
-    invalid_prefixes = set(prefixes).difference(supported_prefixes)
-    if len(invalid_prefixes) > 0:
-        raise ValueError(f"invalid prefixes {invalid_prefixes}")
+    data_labels = set()
+    data_defaults = {}
 
+    for prefix in prefixes:
 
-    data_labels = {
-        label
-        for prefix in prefixes
-        for label in PRODUCTION_BY_PREFIX.get(prefix).labels
-    }
-    data_defaults = {
-        label:typedefault(type_)
-        for prefix in prefixes
-        for label in PRODUCTION_BY_PREFIX.get(prefix).labels
-        for type_ in PRODUCTION_BY_PREFIX.get(prefix).types
-    }
+        production = PRODUCTION_BY_PREFIX.get(prefix)
+        if not production:
+            raise ValueError(f"invalid prefix: {prefix}")
+
+        data_labels.update(production.labels)
+        data_defaults[prefix] = [typedefault(type_) for type_ in production.types]
+
     data = {label:[] for label in data_labels}
 
 
@@ -43,7 +39,9 @@ def parse(asc_file, prefixes:list[Prefix]=None) -> dict[str,list[Any]]:
             if prefix not in prefixes:
                 continue
 
-            tokens = line.split()
+            production = PRODUCTION_BY_PREFIX.get(prefix)
+            total_fields = production.fields.stop - 1
+            tokens = line.split(None, total_fields)
             expression = parse_tokens(prefix, tokens)
 
             for label, values in data.items():
@@ -83,4 +81,4 @@ def parse_tokens(prefix:Prefix, tokens:list[str]) -> dict[str,Any]:
 
 
 if __name__ == '__main__':
-    ...
+    print(parse('data/PJoS02.asc', [Prefix.START]))

@@ -34,6 +34,7 @@ def totype(string:str) -> type:
         case 'str'   : return str
         case 'int'   : return int
         case 'float' : return float
+        case 'bool'  : return bool
         case 'ignore': return Ignore
         case _: raise GrammarException(f"unsupported type: {string}")
 
@@ -61,6 +62,9 @@ class Production:
             name = self.labels[field]
             position = self.positions[field]
             type_ = self.types[field]
+
+            if position >= len(tokens):
+                break
 
             token = tokens[position]
             data = astype(token, type_)
